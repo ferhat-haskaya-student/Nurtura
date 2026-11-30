@@ -14,6 +14,7 @@ public abstract class IntegrationTest(NurturaAppFactory factory) : IAsyncLifetim
 
     public async Task InitializeAsync()
     {
+        Factory.Clock.Reset();
         await DatabaseReset.RunAsync();
         Users = await Data.SeedUsersAsync();
     }

@@ -23,6 +23,9 @@ public sealed class NurturaAppFactory : WebApplicationFactory<ChatHub>, IAsyncLi
 
     public CapturingLoggerProvider Logs { get; } = new();
 
+    // The app's clock: the real time unless a test sets its own.
+    public TestClock Clock { get; } = new();
+
     public async Task InitializeAsync()
     {
         // The schema must exist before the app starts: its startup seeders read the database straight away.
@@ -66,6 +69,9 @@ public sealed class NurturaAppFactory : WebApplicationFactory<ChatHub>, IAsyncLi
             services.RemoveAll<DbContextOptions<NurturaDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<NurturaDbContext>>();
             services.AddDbContext<NurturaDbContext>(o => o.UseNpgsql(TestSettings.ConnectionString));
+
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
         });
     }
 }

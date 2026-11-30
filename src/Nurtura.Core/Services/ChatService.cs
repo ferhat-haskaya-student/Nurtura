@@ -6,15 +6,20 @@ namespace Nurtura.Core.Services;
 // The consultation chat. Every method takes the logged-in user's id and first finds the appointment through
 // her own profile: as its mother, or as the approved professional of its slot. Anyone else (another mother,
 // another professional, the admin) gets nothing. Only a confirmed appointment has a room (a completed one
-// stays readable). Whether the room is open is always worked out here from the server clock.
+// stays readable). Whether the room is open is always worked out here from the server clock, read through
+// TimeProvider (the system clock in the app; the tests set their own time).
 public class ChatService
 {
     private readonly INurturaDbContext _db;
+    private readonly TimeProvider _time;
 
-    public ChatService(INurturaDbContext db)
+    public ChatService(INurturaDbContext db, TimeProvider time)
     {
         _db = db;
+        _time = time;
     }
+
+    private DateTime UtcNow => _time.GetUtcNow().UtcDateTime;
 
     // The room with all its messages, oldest first; null when the user is not one of its two people.
     public async Task<ChatRoom?> GetRoomAsync(string userId, int appointmentId, CancellationToken cancellationToken = default)
@@ -25,7 +30,7 @@ public class ChatService
             return null;
         }
 
-        var utcNow = DateTime.UtcNow;
+        var utcNow = UtcNow;
         var messages = await _db.ChatMessages
             .AsNoTracking()
             .Where(m => m.AppointmentId == appointmentId)
@@ -56,7 +61,7 @@ public class ChatService
             AppointmentId = appointmentId,
             Sender = room.Me,
             Text = normalized,
-            SentAt = DateTime.UtcNow
+            SentAt = UtcNow
         };
         _db.ChatMessages.Add(message);
         await _db.SaveChangesAsync(cancellationToken);
@@ -84,7 +89,7 @@ public class ChatService
             return null;
         }
 
-        var utcNow = DateTime.UtcNow;
+        var utcNow = UtcNow;
         var editableSince = utcNow - ChatMessage.EditWindow;
         var changed = await _db.ChatMessages
             .Where(m => m.Id == messageId && m.AppointmentId == appointmentId && m.Sender == room.Me && m.SentAt > editableSince)
@@ -115,10 +120,10 @@ public class ChatService
         // Slots are one hour on the full hour, so "from the start until the end of the hour" is exactly
         // "the slot is today at the current hour". The conditional UPDATE also makes a second End session
         // (from the other side at the same moment) change nothing.
-        var now = PolandTime.Now;
+        var now = PolandTime.ToLocal(UtcNow);
         var today = DateOnly.FromDateTime(now);
         var hour = now.Hour;
-        var utcNow = DateTime.UtcNow;
+        var utcNow = UtcNow;
         var changed = await _db.Appointments
             .Where(a => a.Id == appointmentId && a.Status == AppointmentStatus.Confirmed && a.SessionEndedAt == null
                 && _db.AvailabilitySlots.Any(s => s.Id == a.AvailabilitySlotId && s.Date == today && s.StartHour == hour))
@@ -152,8 +157,8 @@ public class ChatService
             return null;
         }
 
-        var now = PolandTime.Now;
-        var me = row.MotherUserId == userId ? AppointmentParty.Mother : AppointmentParty.Professional;
+        var now = PolandTime.ToLocal(UtcNow);
+        var me =row.MotherUserId == userId ? AppointmentParty.Mother : AppointmentParty.Professional;
 
         // A completed appointment (closing note written) is always read-only.
         var state = row.Status == AppointmentStatus.Completed
