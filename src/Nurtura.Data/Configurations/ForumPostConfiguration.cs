@@ -20,7 +20,8 @@ public class ForumPostConfiguration : IEntityTypeConfiguration<ForumPost>
             .HasConversion<string>()
             .HasMaxLength(20);
 
-        // Deleting the author's profile keeps the post with no author ("deleted user").
+        // Deleting her account deletes her posts (AccountDeletionService); a post with other mothers' comments is cleared
+        // and closed like an author delete and kept with no author, so their comments keep their place.
         builder.HasOne<MotherProfile>()
             .WithMany()
             .HasForeignKey(p => p.AuthorProfileId)
