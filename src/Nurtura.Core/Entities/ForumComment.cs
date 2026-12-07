@@ -12,7 +12,7 @@ public class ForumComment
 
     public int ForumPostId { get; set; }
 
-    // Empty after the author's account is deleted (shown as "deleted user").
+    // Deleting her account deletes her comments, so this is empty only if a profile is removed outside the app.
     public int? AuthorProfileId { get; set; }
 
     public string Body { get; set; } = string.Empty;

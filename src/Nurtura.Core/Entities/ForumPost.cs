@@ -11,7 +11,7 @@ public class ForumPost
 
     public int Id { get; set; }
 
-    // Empty after the author's account is deleted (shown as "deleted user").
+    // Empty after her account is deleted, on a post kept for other mothers' comments (cleared and closed like an author delete).
     public int? AuthorProfileId { get; set; }
 
     public int ForumCategoryId { get; set; }

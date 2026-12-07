@@ -12,7 +12,7 @@ public class ForumCommentConfiguration : IEntityTypeConfiguration<ForumComment>
             .IsRequired()
             .HasMaxLength(ForumComment.BodyMaxLength);
 
-        // Deleting the post deletes its comments; deleting the author's profile keeps the comment ("deleted user").
+        // Deleting the post deletes its comments. Deleting her account deletes her comments (AccountDeletionService).
         builder.HasOne<ForumPost>()
             .WithMany()
             .HasForeignKey(c => c.ForumPostId)
