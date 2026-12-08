@@ -112,7 +112,7 @@ builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ConsultationSummaryService>();
-// The chat room clock reads the time through TimeProvider, so the tests can set it.
+// The chat and the closing note read the time through TimeProvider, so the tests can set it.
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ChatService>();
 builder.Services.AddScoped<ConsultationService>();

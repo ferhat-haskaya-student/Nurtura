@@ -6,18 +6,22 @@ namespace Nurtura.Core.Services;
 // The consultation page and the closing note. Every method first finds the room through ChatService, which
 // returns it only to the mother of the appointment or the approved professional of its slot, and only for a
 // confirmed or completed appointment. Anyone else (another mother, another professional, the admin) gets
-// nothing. Only an ended session (end of the hour or End session, worked out from the server clock) has a
-// consultation page. Only the professional writes the note, and only she can edit it, for 24 hours.
+// nothing. Only an ended session (end of the hour or End session, worked out from the server clock, read through
+// TimeProvider) has a consultation page. Only the professional writes the note, and only she can edit it, for 24 hours.
 public class ConsultationService
 {
     private readonly INurturaDbContext _db;
     private readonly ChatService _chatService;
+    private readonly TimeProvider _time;
 
-    public ConsultationService(INurturaDbContext db, ChatService chatService)
+    public ConsultationService(INurturaDbContext db, ChatService chatService, TimeProvider time)
     {
         _db = db;
         _chatService = chatService;
+        _time = time;
     }
+
+    private DateTime UtcNow => _time.GetUtcNow().UtcDateTime;
 
     // Null when the user is not one of its two people, or the session has not ended.
     public async Task<Consultation?> GetAsync(string userId, int appointmentId, CancellationToken cancellationToken = default)
@@ -40,7 +44,7 @@ public class ConsultationService
             .SingleOrDefaultAsync(n => n.AppointmentId == appointmentId, cancellationToken);
 
         var isProfessional = room.Info.Me == AppointmentParty.Professional;
-        var utcNow = DateTime.UtcNow;
+        var utcNow = UtcNow;
         return new Consultation(
             room.Info,
             room.Messages,
@@ -77,7 +81,7 @@ public class ConsultationService
             return NoteSaveResult.NotAllowed;
         }
 
-        var utcNow = DateTime.UtcNow;
+        var utcNow = UtcNow;
         var exists = await _db.ConsultationNotes.AnyAsync(n => n.AppointmentId == appointmentId, cancellationToken);
         if (exists)
         {
