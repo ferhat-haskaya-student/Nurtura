@@ -125,7 +125,7 @@ public class ConsultationService
             UpdatedAt = utcNow
         });
         NotificationWriter.Add(
-            _db, motherUserId, NotificationType.ClosingNoteWritten, appointmentId, room.Info.ProfessionalName,
+            _db, utcNow, motherUserId, NotificationType.ClosingNoteWritten, appointmentId, room.Info.ProfessionalName,
             room.Info.Date, room.Info.Hour);
 
         try

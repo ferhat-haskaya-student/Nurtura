@@ -53,7 +53,7 @@ public static class AppointmentExpiry
                 if (changed == 1)
                 {
                     NotificationWriter.Add(
-                        db, row.UserId, NotificationType.RequestExpired, row.Id, row.DisplayName, row.Date, row.StartHour);
+                        db, utcNow, row.UserId, NotificationType.RequestExpired, row.Id, row.DisplayName, row.Date, row.StartHour);
                 }
             }
 

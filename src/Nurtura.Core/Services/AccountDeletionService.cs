@@ -50,6 +50,7 @@ public class AccountDeletionService
         // Requested or confirmed appointments whose session has not ended (including one in progress): the
         // professional is told, without her name. The appointments themselves go with her profile.
         var now = PolandTime.Now;
+        var utcNow = DateTime.UtcNow;
         var active = await (
                 from a in _db.Appointments
                 where a.MotherProfileId == me.Id
@@ -61,7 +62,7 @@ public class AccountDeletionService
         foreach (var appointment in active.Where(a =>
                      ConsultationRoom.StateOf(a.Date, a.StartHour, a.SessionEndedAt, now) != RoomState.Closed))
         {
-            NotificationWriter.AddMotherDeletedAccount(_db, appointment.UserId, appointment.Date, appointment.StartHour);
+            NotificationWriter.AddMotherDeletedAccount(_db, utcNow, appointment.UserId, appointment.Date, appointment.StartHour);
         }
 
         await _db.SaveChangesAsync(cancellationToken);
@@ -95,7 +96,6 @@ public class AccountDeletionService
         await _db.ForumPosts
             .Where(p => p.AuthorProfileId == me.Id && !_db.ForumComments.Any(c => c.ForumPostId == p.Id))
             .ExecuteDeleteAsync(cancellationToken);
-        var utcNow = DateTime.UtcNow;
         await _db.ForumPosts
             .Where(p => p.AuthorProfileId == me.Id && p.DeletedByAuthorAt == null && p.RemovedByModeratorAt == null)
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.DeletedByAuthorAt, utcNow), cancellationToken);

@@ -3,10 +3,12 @@ using Nurtura.Core.Entities;
 namespace Nurtura.Core.Services;
 
 // Adds a notification to the context; the caller saves it in the same transaction as the change it reports.
+// createdAt (UTC) comes from the caller: the same time it uses for that change.
 public static class NotificationWriter
 {
     public static void Add(
         INurturaDbContext db,
+        DateTime createdAt,
         string userId,
         NotificationType type,
         int appointmentId,
@@ -28,14 +30,15 @@ public static class NotificationWriter
             PreviousDate = previousDate,
             PreviousHour = previousHour,
             Message = message,
-            CreatedAt = DateTime.UtcNow,
+            CreatedAt = createdAt,
             IsRead = false
         });
     }
 
     // To the professional: the mother deleted her account, so this appointment was cancelled and deleted. No
     // appointment link (it would delete the notification with the appointment) and no mother's name.
-    public static void AddMotherDeletedAccount(INurturaDbContext db, string professionalUserId, DateOnly date, int hour)
+    public static void AddMotherDeletedAccount(
+        INurturaDbContext db, DateTime createdAt, string professionalUserId, DateOnly date, int hour)
     {
         db.Notifications.Add(new Notification
         {
@@ -44,7 +47,7 @@ public static class NotificationWriter
             OtherName = string.Empty,
             Date = date,
             Hour = hour,
-            CreatedAt = DateTime.UtcNow,
+            CreatedAt = createdAt,
             IsRead = false
         });
     }
@@ -52,6 +55,7 @@ public static class NotificationWriter
     // To a post's author: someone else commented on her post.
     public static void AddForumComment(
         INurturaDbContext db,
+        DateTime createdAt,
         string authorUserId,
         int postId,
         int commentId,
@@ -66,7 +70,7 @@ public static class NotificationWriter
             ForumCommentId = commentId,
             PostTitle = postTitle,
             OtherName = commenterName,
-            CreatedAt = DateTime.UtcNow,
+            CreatedAt = createdAt,
             IsRead = false
         });
     }
@@ -76,6 +80,7 @@ public static class NotificationWriter
     // notification must not go with it.
     public static void AddModeration(
         INurturaDbContext db,
+        DateTime createdAt,
         string authorUserId,
         NotificationType type,
         int? postId,
@@ -88,7 +93,7 @@ public static class NotificationWriter
             ForumPostId = postId,
             PostTitle = postTitle,
             OtherName = string.Empty,
-            CreatedAt = DateTime.UtcNow,
+            CreatedAt = createdAt,
             IsRead = false
         });
     }

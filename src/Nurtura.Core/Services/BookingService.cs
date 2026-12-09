@@ -293,7 +293,7 @@ public class BookingService
         if (old is not null && old.ProfessionalId == slot.Professional.Id)
         {
             NotificationWriter.Add(
-                _db, professionalUserId, NotificationType.Rescheduled, appointment.Id, motherName, slot.Date, slot.Hour,
+                _db, utcNow, professionalUserId, NotificationType.Rescheduled, appointment.Id, motherName, slot.Date, slot.Hour,
                 previousDate: old.Date, previousHour: old.StartHour);
         }
         else
@@ -301,11 +301,11 @@ public class BookingService
             if (old is not null)
             {
                 NotificationWriter.Add(
-                    _db, old.UserId, NotificationType.CancelledByMother, old.Id, motherName, old.Date, old.StartHour);
+                    _db, utcNow, old.UserId, NotificationType.CancelledByMother, old.Id, motherName, old.Date, old.StartHour);
             }
 
             NotificationWriter.Add(
-                _db, professionalUserId, NotificationType.NewRequest, appointment.Id, motherName, slot.Date, slot.Hour);
+                _db, utcNow, professionalUserId, NotificationType.NewRequest, appointment.Id, motherName, slot.Date, slot.Hour);
         }
 
         await _db.SaveChangesAsync(cancellationToken);

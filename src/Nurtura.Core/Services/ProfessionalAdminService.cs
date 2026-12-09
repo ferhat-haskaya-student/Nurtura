@@ -128,7 +128,7 @@ public class ProfessionalAdminService
             if (changed == 1)
             {
                 NotificationWriter.Add(
-                    _db, appointment.MotherUserId, NotificationType.CancelledByProfessional, appointment.Id,
+                    _db, utcNow, appointment.MotherUserId, NotificationType.CancelledByProfessional, appointment.Id,
                     NurturaName, appointment.Date, appointment.StartHour);
                 cancelled++;
             }

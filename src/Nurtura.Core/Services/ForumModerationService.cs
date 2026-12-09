@@ -113,7 +113,7 @@ public class ForumModerationService
         if (target.AuthorUserId is not null)
         {
             NotificationWriter.AddModeration(
-                _db, target.AuthorUserId, kind == ModerationKind.Post ? NotificationType.PostHidden : NotificationType.CommentHidden,
+                _db, utcNow, target.AuthorUserId, kind == ModerationKind.Post ? NotificationType.PostHidden : NotificationType.CommentHidden,
                 target.PostId, target.PostTitle);
         }
 
@@ -134,6 +134,7 @@ public class ForumModerationService
             return false;
         }
 
+        var utcNow = DateTime.UtcNow;
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
         if (kind == ModerationKind.Post)
         {
@@ -148,7 +149,7 @@ public class ForumModerationService
                         set => set
                             .SetProperty(p => p.Title, string.Empty)
                             .SetProperty(p => p.Body, string.Empty)
-                            .SetProperty(p => p.RemovedByModeratorAt, DateTime.UtcNow),
+                            .SetProperty(p => p.RemovedByModeratorAt, utcNow),
                         cancellationToken);
                 if (cleared != 1)
                 {
@@ -174,7 +175,7 @@ public class ForumModerationService
         if (target.AuthorUserId is not null)
         {
             NotificationWriter.AddModeration(
-                _db, target.AuthorUserId, kind == ModerationKind.Post ? NotificationType.PostRemoved : NotificationType.CommentRemoved,
+                _db, utcNow, target.AuthorUserId, kind == ModerationKind.Post ? NotificationType.PostRemoved : NotificationType.CommentRemoved,
                 null, target.PostTitle);
         }
 

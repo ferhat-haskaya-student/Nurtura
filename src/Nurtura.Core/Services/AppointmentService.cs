@@ -101,7 +101,7 @@ public class AppointmentService
         }
 
         NotificationWriter.Add(
-            _db, details.UserId, NotificationType.CancelledByMother, id, details.MotherName, details.Date, details.StartHour);
+            _db, utcNow, details.UserId, NotificationType.CancelledByMother, id, details.MotherName, details.Date, details.StartHour);
         await _db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
@@ -266,7 +266,7 @@ public class AppointmentService
             _ => NotificationType.CancelledByProfessional
         };
         NotificationWriter.Add(
-            _db, details.UserId, type, id, details.ProfessionalName, details.Date, details.StartHour, text);
+            _db, utcNow, details.UserId, type, id, details.ProfessionalName, details.Date, details.StartHour, text);
         await _db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;

@@ -346,7 +346,7 @@ public class ForumService
                 .SingleOrDefaultAsync(cancellationToken);
             if (authorUserId is not null)
             {
-                NotificationWriter.AddForumComment(_db, authorUserId, postId, comment.Id, me.DisplayName, post.Title);
+                NotificationWriter.AddForumComment(_db, comment.CreatedAt, authorUserId, postId, comment.Id, me.DisplayName, post.Title);
                 await _db.SaveChangesAsync(cancellationToken);
             }
         }

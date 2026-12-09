@@ -265,6 +265,11 @@ public sealed class ClosingNoteTests(NurturaAppFactory factory) : IntegrationTes
         Assert.Equal(NotificationType.ClosingNoteWritten, notification.Type);
         Assert.Equal(room, notification.AppointmentId);
         Assert.Equal(Users.P2.DisplayName, notification.OtherName);
+
+        // Created at the same moment as the note, from the app's (test) clock.
+        var note = (await NoteAsync(room))!;
+        Assert.Equal(note.CreatedAt, notification.CreatedAt);
+        Assert.Equal(Utc(15, 0), notification.CreatedAt);
     }
 
     // --- Edit for 24 hours ---
