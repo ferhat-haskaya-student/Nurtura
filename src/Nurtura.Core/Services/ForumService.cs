@@ -687,13 +687,14 @@ public class ForumService
     private IQueryable<ForumComment> OwnComments(string userId) =>
         _db.ForumComments.Where(c => _db.MotherProfiles.Any(m => m.Id == c.AuthorProfileId && m.UserId == userId));
 
-    // Posts she may save, hide or report: another mother's (or a deleted user's), not deleted by its author and not
-    // hidden or removed by a moderator.
+    // Posts she may save, hide or report: another mother's, not deleted by its author and not hidden or removed by a
+    // moderator. The null author check only matters if a profile is removed outside the app.
     private IQueryable<ForumPost> ReportablePosts(int me) =>
         _db.ForumPosts.Where(p => p.DeletedByAuthorAt == null && p.HiddenByModeratorAt == null && p.RemovedByModeratorAt == null
             && (p.AuthorProfileId == null || p.AuthorProfileId != me));
 
-    // Comments she may report: another mother's (or a deleted user's), not hidden by a moderator.
+    // Comments she may report: another mother's, not hidden by a moderator. The null author check only matters if a
+    // profile is removed outside the app.
     private IQueryable<ForumComment> ReportableComments(int me) =>
         _db.ForumComments.Where(c => c.HiddenByModeratorAt == null && (c.AuthorProfileId == null || c.AuthorProfileId != me));
 }
