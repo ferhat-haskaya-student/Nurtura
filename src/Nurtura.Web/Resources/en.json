@@ -721,6 +721,7 @@
   "Assistant_NoMatchTopics": "You can choose a topic for a consultation:",
   "Nav_Forum": "Forum",
   "Account_DisplayNameHint": "This name is shown on the forum. It can be a nickname.",
+  "Account_PasswordHint": "At least {0} characters.",
   "Notification_CommentOnYourPost": "{0} commented on your post \"{1}\".",
   "Forum_Title": "Forum",
   "Forum_NewPost": "Write a post",

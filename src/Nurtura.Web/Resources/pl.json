@@ -721,6 +721,7 @@
   "Assistant_NoMatchTopics": "Możesz wybrać temat konsultacji:",
   "Nav_Forum": "Forum",
   "Account_DisplayNameHint": "Ta nazwa jest widoczna na forum. Może to być pseudonim.",
+  "Account_PasswordHint": "Co najmniej {0} znaków.",
   "Notification_CommentOnYourPost": "{0} skomentowała Twój post „{1}”.",
   "Forum_Title": "Forum",
   "Forum_NewPost": "Napisz post",

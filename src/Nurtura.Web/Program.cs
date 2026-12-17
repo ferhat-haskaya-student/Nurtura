@@ -59,11 +59,11 @@ var connectionString = builder.Configuration.GetConnectionString("Nurtura")
 builder.Services.AddDbContext<NurturaDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<INurturaDbContext>(sp => sp.GetRequiredService<NurturaDbContext>());
 
-// Password rule: at least 6 characters, nothing else required.
+// Password rule: at least 12 characters, nothing else required.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
         options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 6;
+        options.Password.RequiredLength = 12;
         options.Password.RequireDigit = false;
         options.Password.RequireLowercase = false;
         options.Password.RequireUppercase = false;

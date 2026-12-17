@@ -1,4 +1,7 @@
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
 @model Nurtura.Web.Models.Account.RegisterViewModel
+@inject IOptions<IdentityOptions> IdentityOptions
 @{
     ViewData["Title"] = L["Account_Register_Title"];
 }
@@ -25,7 +28,8 @@
 
             <div class="mb-3">
                 <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="password-hint" />
+                <div id="password-hint" class="form-text">@L["Account_PasswordHint", IdentityOptions.Value.Password.RequiredLength]</div>
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
 
